@@ -1,0 +1,58 @@
+resources:
+  pipelines:
+    pipeline_st_firstpipeline_endtoend_transactions:
+      name: ST-firstpipeline.endtoend.transactions
+      configuration:
+        spark.sql.session.collation.default: UTF8_BINARY
+        spark.sql.ansi.enabled: "true"
+        spark.sql.ansi.enforceReservedKeywords: "false"
+        spark.databricks.sqlgateway.thriftServer.queryTimeout.enabled: "true"
+        spark.databricks.sqlgateway.thriftServer.queryTimeout.maxTimeout: "172800"
+        spark.sql.session.timeZone: Etc/UTC
+        spark.sql.legacy.timeParserPolicy: CORRECTED
+        spark.databricks.photon.enabled: "true"
+        spark.sql.ansi.enforceAnsiTypeCoercion: "true"
+        spark.thriftserver.arrowBasedRowSet.timestampAsString: "true"
+        spark.sql.thriftServer.queryTimeout: "0"
+        pipelines.enzyme.mode: Advanced
+        pipelines.decomposition.enabled: "true"
+        pipelines.enzyme.enabled: "true"
+        spark.databricks.streaming.dynamicAdmissionControl.cloudFiles.enabled: "true"
+        pipelines.isDefaultStorageAndForcePreviewChannel: "true"
+      managed_definition:
+        dbsql:
+          sql_definition: >-
+            create streaming table `firstpipeline`.`endtoend`.`transactions`
+              SCHEDULE CRON '0 0/30 * * * ?' AT TIME ZONE 'Asia/Magadan' 
+              COMMENT 'Created by the file upload UI' as select `transaction_id` as `transaction_id`, `transaction_date` as `transaction_date`, `customer_id` as `customer_id`, `product_id` as `product_id`, `product_name` as `product_name`, `category` as `category`, `quantity` as `quantity`, `unit_price` as `unit_price`, `total_amount` as `total_amount`, `store_location` as `store_location`, `payment_method` as `payment_method`, `_rescued_data` as `_rescued_data` from stream read_files('s3://abkdatabricksfiles//Transactions', schemaHints => '`transaction_id` string, `transaction_date` timestamp, `customer_id` string, `product_id` string, `product_name` string, `category` string, `quantity` bigint, `unit_price` double, `total_amount` double, `store_location` string, `payment_method` string, `_rescued_data` string')
+          minimum_dbr_version: "18.1"
+          configuration:
+            spark.sql.session.collation.default: UTF8_BINARY
+            spark.sql.ansi.enabled: "true"
+            spark.sql.ansi.enforceReservedKeywords: "false"
+            spark.databricks.sqlgateway.thriftServer.queryTimeout.enabled: "true"
+            spark.databricks.sqlgateway.thriftServer.queryTimeout.maxTimeout: "172800"
+            spark.sql.session.timeZone: Etc/UTC
+            spark.sql.legacy.timeParserPolicy: CORRECTED
+            spark.databricks.photon.enabled: "true"
+            spark.sql.ansi.enforceAnsiTypeCoercion: "true"
+            spark.thriftserver.arrowBasedRowSet.timestampAsString: "true"
+            spark.sql.thriftServer.queryTimeout: "0"
+          default_catalog: workspace
+          default_schema: default
+          cron:
+            quartz_cron_schedule: 0 0/30 * * * ?
+            timezone_id: Asia/Magadan
+          dataset_name: firstpipeline.endtoend.transactions
+          dbsql_table_type: DBSQL_TABLE_TYPE_STREAMING_TABLE
+      trigger:
+        cron:
+          quartz_cron_schedule: 0 0/30 * * * ?
+          timezone_id: Asia/Magadan
+      target: endtoend
+      continuous: false
+      development: false
+      photon: true
+      edition: ADVANCED
+      catalog: firstpipeline
+      serverless: true
